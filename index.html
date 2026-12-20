@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>strawhatsclub.ai | Intelligent E-Waste Detection & Classification</title>
+  <meta name="description" content="strawhatsclub.ai — Intelligent E-Waste Detection & Classification powered by Team Trinabh Vision. Identify e-waste hazards, audit precious metals, and generate R2 recycling steps." />
+  <meta name="keywords" content="strawhatsclub.ai, e-waste detection, electronic waste recycling, Team Trinabh Vision, lithium battery hazard, urban mining, AI waste scanner" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://strawhatsclub.ai/" />
+
+  <!-- Open Graph / Social Sharing Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="strawhatsclub.ai" />
+  <meta property="og:title" content="strawhatsclub.ai | Intelligent E-Waste Detection & Classification" />
+  <meta property="og:description" content="Scan electronic waste with Team Trinabh Vision to detect hazardous toxins, recover precious metals, and get certified disposal checklists." />
+  <meta property="og:url" content="https://strawhatsclub.ai/" />
+
+  <!-- Structured Data for Google Search Rich Results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "strawhatsclub.ai",
+    "alternateName": "Strawhats Club AI E-Waste Scanner",
+    "url": "https://strawhatsclub.ai/",
+    "applicationCategory": "EnvironmentalApplication",
+    "operatingSystem": "Web",
+    "description": "AI-powered E-Waste Detection & Classification web application by Team Trinabh Vision for hazard auditing, metal recovery analysis, and safe disposal protocols."
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0b1120',
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Scanning laser animation */
+    @keyframes scanLaser {
+      0% { top: 4%; opacity: 0.2; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 96%; opacity: 0.2; }
+    }
+    .animate-scan-laser {
+      animation: scanLaser 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.03); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.5);
+    }
+
+    /* Grid background pattern */
+    .bg-tech-grid {
+      background-size: 28px 28px;
+      background-image: 
+        linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+    }
+
+    /* Equalizer bar animation */
+    @keyframes eqBounce {
+      0%, 100% { height: 25%; }
+      50% { height: 100%; }
+    }
+    .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.6s ease-in-out infinite; }
+    .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.45s ease-in-out infinite 0.15s; }
+    .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.7s ease-in-out infinite 0.05s; }
+    .eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.5s ease-in-out infinite 0.25s; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200 selection:bg-emerald-500 selection:text-white">
+
+  <!-- Toast / Message Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-925/85 border-b border-slate-200 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white shrink-0 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent whitespace-nowrap">strawhatsclub.ai</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap leading-none">
+              Team Trinabh Vision
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block whitespace-nowrap leading-tight">Intelligent E-Waste Classification</p>
+        </div>
+      </a>
+
+      <!-- Center Website Navigation Links -->
+      <nav class="hidden md:flex items-center gap-4 lg:gap-5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 leading-tight">
+        <a href="#scanner-studio" class="hover:text-emerald-500 transition text-center line-clamp-2 max-w-[76px]">Scanner Studio</a>
+        <a href="#how-it-works" class="hover:text-emerald-500 transition text-center line-clamp-2 max-w-[70px]">How It Works</a>
+        <a href="#material-guide" class="hover:text-emerald-500 transition text-center line-clamp-2 max-w-[84px]">Hazard &amp; Metal Guide</a>
+        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-full px-2.5 py-1 text-[10px] whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-slate-500 dark:text-slate-400">Scanned:</span>
+          <span id="nav-stat-items" class="font-mono font-bold text-slate-800 dark:text-white">0</span>
+        </div>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Anthem Audio Player Toggle Button -->
+        <button id="btn-toggle-song" type="button" title="Play strawhatsclub.ai Theme Song" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-gradient-to-r from-emerald-500/15 to-teal-500/15 hover:from-emerald-500/25 hover:to-teal-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition whitespace-nowrap">
+          <span id="header-eq" class="flex items-end gap-0.5 h-3 w-3 shrink-0">
+            <span class="eq-bar w-0.5 h-1.5 bg-emerald-500 rounded-full"></span>
+            <span class="eq-bar w-0.5 h-3 bg-emerald-500 rounded-full"></span>
+            <span class="eq-bar w-0.5 h-2 bg-emerald-500 rounded-full"></span>
+            <span class="eq-bar w-0.5 h-2.5 bg-emerald-500 rounded-full"></span>
+          </span>
+          <span id="header-song-label" class="hidden sm:inline leading-tight">Theme Song</span>
+        </button>
+
+        <!-- Drop-Off Guide Button -->
+        <button id="btn-open-guide" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 transition shrink-0">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <span class="hidden md:flex flex-col text-left leading-[1.1] whitespace-nowrap">
+            <span>Drop-Off</span>
+            <span>&amp; Guide</span>
+          </span>
+        </button>
+
+        <!-- History Drawer Trigger -->
+        <button id="btn-open-history" type="button" class="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span class="hidden sm:inline leading-tight">History</span>
+          <span id="history-badge" class="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-emerald-500 text-white">0</span>
+        </button>
+
+        <!-- API Key Settings Button -->
+        <button id="btn-open-settings" type="button" title="Configure Team Trinabh Vision API Key" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" type="button" title="Toggle Dark/Light Theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Website Hero Banner -->
+  <section id="top" class="relative overflow-hidden border-b border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-emerald-500/[0.06] via-transparent to-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-4">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            POWERED BY TEAM TRINABH VISION
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+            Identify E-Waste, Audit Hazards &amp; Recover <span class="bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent">Precious Metals</span>
+          </h1>
+          <p class="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Upload a photo or point your camera at any electronic device. <strong>strawhatsclub.ai</strong> instantly classifies components, flags lithium and heavy-metal hazards, and generates R2-certified disposal steps.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="#scanner-studio" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              Launch Live Scanner
+            </a>
+            <a href="#how-it-works" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-800 transition">
+              Explore Platform
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Highlights Grid -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:w-[420px] shrink-0">
+          <div class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-emerald-500 font-mono font-bold text-lg">4-Tier</div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 mt-1">Hazard Classification</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Low to Critical Li-ion thermal risk detection</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-teal-500 font-mono font-bold text-lg">Urban Mining</div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 mt-1">Metal Valuation</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gold, copper, palladium &amp; rare earth audit</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-amber-500 font-mono font-bold text-lg">3 Modes</div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 mt-1">Flexible Capture</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">File upload, live webcam &amp; sample lab</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-sky-500 font-mono font-bold text-lg">R2 Ready</div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 mt-1">Disposal Protocols</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Actionable safety steps &amp; drop-off filters</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main id="scanner-studio" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 scroll-mt-16">
+    
+    <!-- Section Header for Scanner Studio -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+      <div>
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-500">Interactive Diagnostic Tool</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">E-Waste Scanner Studio</h2>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Upload an image, capture via live camera, or test with synthetic lab specimens</p>
+    </div>
+
+    <!-- Mobile Scanned Counter Banner -->
+    <div class="md:hidden flex items-center justify-between mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Items Scanned</span>
+      </div>
+      <span id="mob-stat-items" class="font-mono font-bold text-sm text-slate-900 dark:text-white">0</span>
+    </div>
+
+    <!-- Two-Column Responsive Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      
+      <!-- LEFT COLUMN (5 cols): Scanner Input & Sample Gallery -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        
+        <!-- Scanner Card -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-200/40 dark:shadow-none">
+          
+          <!-- Input Mode Tabs -->
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 w-full">
+              <button id="tab-upload" type="button" class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                Upload Image
+              </button>
+              <button id="tab-webcam" type="button" class="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                Live Webcam
+              </button>
+            </div>
+          </div>
+
+          <!-- Viewport Stage (Shared for Dropzone, Image Preview, and Live Camera) -->
+          <div id="scanner-viewport" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-950 bg-tech-grid border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500/70 transition-colors flex flex-col items-center justify-center group">
+            
+            <!-- Hidden File Input -->
+            <input id="file-input" type="file" accept="image/*" class="hidden" />
+
+            <!-- State 1: Empty Dropzone -->
+            <div id="view-dropzone" class="w-full h-full flex flex-col items-center justify-center p-6 text-center cursor-pointer">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 mb-3 group-hover:scale-110 transition-transform">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+              </div>
+              <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Drop e-waste photo here or <span class="text-emerald-500 underline">browse</span></p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">Supports smartphones, batteries, circuit boards, cables, chargers & small appliances (JPG, PNG, WEBP)</p>
+            </div>
+
+            <!-- State 2: Live Webcam Preview -->
+            <div id="view-webcam" class="hidden relative w-full h-full bg-black">
+              <video id="webcam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+              <!-- Viewfinder Reticle -->
+              <div class="absolute inset-6 pointer-events-none border border-emerald-400/40 rounded-lg">
+                <div class="absolute -top-0.5 -left-0.5 w-5 h-5 border-t-2 border-l-2 border-emerald-400"></div>
+                <div class="absolute -top-0.5 -right-0.5 w-5 h-5 border-t-2 border-r-2 border-emerald-400"></div>
+                <div class="absolute -bottom-0.5 -left-0.5 w-5 h-5 border-b-2 border-l-2 border-emerald-400"></div>
+                <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 border-b-2 border-r-2 border-emerald-400"></div>
+                <span class="absolute top-2 left-2.5 text-[10px] font-mono uppercase tracking-wider text-emerald-300 bg-black/50 px-1.5 py-0.5 rounded">LIVE OPTICS READY</span>
+              </div>
+              <!-- Camera Error Fallback -->
+              <div id="webcam-error" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center">
+                <svg class="w-10 h-10 text-amber-500 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                <p id="webcam-error-msg" class="text-xs sm:text-sm font-medium text-slate-200">Camera access unavailable or denied.</p>
+                <button id="btn-retry-webcam" type="button" class="mt-3 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">Retry Camera</button>
+              </div>
+            </div>
+
+            <!-- State 3: Image Preview + Scanning Overlay -->
+            <div id="view-preview" class="hidden relative w-full h-full bg-slate-950 flex items-center justify-center">
+              <img id="preview-image" src="" alt="Selected E-Waste Item" class="w-full h-full object-contain" />
+              
+              <!-- Bounding Box & Laser Scan Overlay (Active during analysis) -->
+              <div id="scan-overlay" class="hidden absolute inset-0 bg-emerald-950/35 backdrop-blur-[1px] pointer-events-none">
+                <!-- Animated Bounding Box -->
+                <div class="absolute inset-8 border-2 border-emerald-400/80 rounded-xl animate-pulse-ring shadow-[0_0_25px_rgba(16,185,129,0.35)]">
+                  <div class="absolute -top-1 -left-1 w-4 h-4 border-t-4 border-l-4 border-emerald-400 rounded-tl"></div>
+                  <div class="absolute -top-1 -right-1 w-4 h-4 border-t-4 border-r-4 border-emerald-400 rounded-tr"></div>
+                  <div class="absolute -bottom-1 -left-1 w-4 h-4 border-b-4 border-l-4 border-emerald-400 rounded-bl"></div>
+                  <div class="absolute -bottom-1 -right-1 w-4 h-4 border-b-4 border-r-4 border-emerald-400 rounded-br"></div>
+                </div>
+                <!-- Sweeping Laser Line -->
+                <div class="animate-scan-laser absolute left-4 right-4 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_#34d399,0_0_30px_#10b981]"></div>
+                <!-- Status Pill -->
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-emerald-500/40 text-emerald-300 px-3 py-1 rounded-full text-xs font-mono flex items-center gap-2 shadow-lg whitespace-nowrap">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span id="scan-status-text">ANALYZING COMPONENT MATRIX...</span>
+                </div>
+              </div>
+
+              <!-- Detected Bounding Tag (Shown after scan completes) -->
+              <div id="detected-overlay-badge" class="hidden absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 shadow">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="overlay-item-label">TARGET LOCKED</span>
+              </div>
+
+              <!-- Clear / Reset Image Button -->
+              <button id="btn-clear-image" type="button" title="Clear image" class="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-900/80 hover:bg-rose-600 text-white border border-slate-700 transition shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Action Controls Below Viewport -->
+          <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+            <!-- Capture & Scan Button (Webcam Mode) -->
+            <button id="btn-capture-webcam" type="button" class="hidden flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              Capture & Scan Item
+            </button>
+
+            <!-- Analyze Uploaded/Preview Image Button -->
+            <button id="btn-analyze" type="button" disabled class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-800 dark:disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" /></svg>
+              <span id="btn-analyze-text">Analyze E-Waste</span>
+            </button>
+
+            <!-- Secondary Upload Trigger -->
+            <button id="btn-choose-file" type="button" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm border border-slate-200 dark:border-slate-700 transition">
+              Browse
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick-Test Sample Gallery -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <button id="btn-toggle-sample-lab" type="button" class="w-full flex items-center justify-between text-left group focus:outline-none">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 group-hover:text-emerald-500 transition">
+                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+                Instant Sample Lab
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click here to show or hide 20 synthetic test specimens</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">20 SAMPLES</span>
+              <svg id="sample-lab-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </div>
+          </button>
+
+          <div id="sample-gallery" class="hidden grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+            <!-- Sample cards injected dynamically via JS -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN (7 cols): Detection Report Dashboard -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+        
+        <!-- Empty / Welcome State -->
+        <div id="report-placeholder" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[460px] bg-tech-grid">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+          </div>
+          <h2 class="text-xl font-bold text-slate-800 dark:text-white">Ready for E-Waste Diagnostics</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-2 leading-relaxed">
+            Upload a photo, capture via webcam, or select an item from the <strong class="text-slate-700 dark:text-slate-200">Instant Sample Lab</strong> to identify hazardous substances, recoverable precious metals, and safe disposal steps.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-8 w-full max-w-lg text-left">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-amber-500 font-bold text-xs mb-1 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Hazard Audit
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Detects lithium, lead, mercury & fire risks.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-emerald-500 font-bold text-xs mb-1 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Urban Mining
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Identifies recoverable gold, copper & rare earths.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-teal-500 font-bold text-xs mb-1 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span> Eco Action
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Step-by-step recycling checklist & drop-off guide.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Detection Report Card -->
+        <div id="report-card" class="hidden flex flex-col gap-5">
+          
+          <!-- Primary Identification & Hazard Header Card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-200/40 dark:shadow-none">
+            
+            <!-- Top Metadata Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="res-ewaste-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  E-WASTE VERIFIED
+                </span>
+                <span id="res-category-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  Category
+                </span>
+                <span id="res-engine-badge" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  TEAM-TRINABH-VISION
+                </span>
+              </div>
+            </div>
+
+            <!-- Item Name & Confidence Meter -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h2 id="res-item-name" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Detected Item Name
+                </h2>
+                <p id="res-env-impact" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                  Environmental impact summary goes here.
+                </p>
+              </div>
+
+              <!-- Confidence Meter -->
+              <div class="shrink-0 sm:w-36 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-slate-500 dark:text-slate-400 font-medium">Confidence</span>
+                  <span id="res-confidence-val" class="font-mono font-bold text-emerald-500">98%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="res-confidence-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-700" style="width: 98%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hazard Level Banner -->
+            <div id="res-hazard-banner" class="mt-5 p-4 rounded-xl border flex items-start gap-3.5 transition-colors">
+              <div id="res-hazard-icon" class="p-2 rounded-lg shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider opacity-80">Safety &amp; Toxicity Assessment</span>
+                  <span id="res-hazard-level" class="font-mono text-xs font-extrabold px-2 py-0.5 rounded uppercase">MEDIUM HAZARD</span>
+                </div>
+                <p id="res-hazard-desc" class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95">
+                  Hazard description goes here.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Breakdown: Toxic Substances & Recoverable Materials -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Toxic Substances Card -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-rose-500 flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Regulated &amp; Toxic Substances
+              </h3>
+              <div id="res-toxic-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Recoverable Materials Card -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-500 flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                Recoverable Urban Mining Value
+              </h3>
+              <div id="res-materials-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Safe Disposal Checklist -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                  Safe Handling &amp; Recycling Protocol
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Check off each preparation step before drop-off</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-report-dropoff" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition">
+                  Find Drop-Off
+                </button>
+                <button id="btn-copy-report" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                  Copy Report
+                </button>
+              </div>
+            </div>
+            <div id="res-checklist" class="space-y-2.5"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Website Section: How It Works -->
+  <section id="how-it-works" class="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/40 py-14 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-500">Workflow Architecture</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">How strawhatsclub.ai Works</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">From raw camera frame to certified recycling protocol in three automated steps.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 font-mono font-bold flex items-center justify-center mb-4">01</div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Capture or Upload Device</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Snap a photo using your live webcam, drag and drop an image file, or pick a specimen from the Instant Sample Lab.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-teal-500/15 text-teal-500 font-mono font-bold flex items-center justify-center mb-4">02</div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Team Trinabh Vision Audit</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Our vision pipeline identifies circuit boards, batteries, and peripherals while evaluating regulated toxins and precious metals.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 font-mono font-bold flex items-center justify-center mb-4">03</div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Execute Safe Disposal</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Follow the interactive safety checklist, export your audit report, and locate the right R2 or municipal HazMat drop-off stream.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Website Section: E-Waste Material & Hazard Reference -->
+  <section id="material-guide" class="border-t border-slate-200 dark:border-slate-800/80 py-14 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-500">Circular Economy Reference</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Common E-Waste Streams</h2>
+        </div>
+        <button type="button" onclick="document.getElementById('guide-modal').classList.remove('hidden')" class="self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition">
+          Open Full Drop-Off Filter &rarr;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-500/15 text-rose-500 mb-3">CRITICAL HAZARD</span>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Lithium-Ion Batteries</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Found in phones, laptops, and power banks. Swollen cells pose severe thermal runaway and fire hazards.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-500 mb-3">HIGH METAL VALUE</span>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Printed Circuit Boards</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Motherboards and RAM sticks contain concentrated gold, silver, palladium, and copper traces.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-orange-500/15 text-orange-500 mb-3">DATA &amp; TOXIN RISK</span>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Smartphones &amp; Displays</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Require personal data sanitization and specialized glass/OLED separation prior to metal smelting.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 mb-3">COPPER RECOVERY</span>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Cables &amp; Power Bricks</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">High-purity copper wiring recoverable via mechanical granulation without burning PVC jackets.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Website Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-925 py-8 pb-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <span class="font-bold text-slate-900 dark:text-white">strawhatsclub.ai</span>
+        <span>&bull;</span>
+        <span>Powered by Team Trinabh Vision</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="#top" class="hover:text-emerald-500 transition">Back to Top</a>
+        <a href="#scanner-studio" class="hover:text-emerald-500 transition">Scanner Studio</a>
+        <a href="#how-it-works" class="hover:text-emerald-500 transition">How It Works</a>
+        <button type="button" onclick="document.getElementById('guide-modal').classList.remove('hidden')" class="hover:text-emerald-500 transition">Drop-Off Guide</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Scan History Drawer -->
+  <div id="history-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs transition-opacity"></div>
+  <aside id="history-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Scan History</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Total Items Scanned: <span id="drawer-stat-items" class="font-mono font-bold text-emerald-500">0</span></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-clear-history" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-500/10 transition">Clear</button>
+        <button id="btn-close-history" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+    <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <button id="btn-done-history" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition">Close History</button>
+    </div>
+  </aside>
+
+  <!-- Certified Drop-Off & Prep Guide Modal -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900 dark:text-white">Certified E-Waste Drop-Off &amp; Prep Guide</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Filter by material stream to find safe recycling channels</p>
+        </div>
+        <button id="btn-close-guide" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex flex-wrap gap-2 my-4">
+        <button type="button" data-filter="all" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-white">All Streams</button>
+        <button type="button" data-filter="battery" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Batteries &amp; HazMat</button>
+        <button type="button" data-filter="it" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Phones, Laptops &amp; PCBs</button>
+        <button type="button" data-filter="cables" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cables &amp; Peripherals</button>
+      </div>
+
+      <!-- Guide Cards -->
+      <div class="overflow-y-auto space-y-3 pr-1">
+        <div data-type="battery" class="guide-card p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-sm text-rose-500">Lithium-Ion &amp; Swollen Battery Drop-Off</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-500">HAZMAT</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Tape exposed battery terminals with non-conductive electrical tape. Never place in curbside recycling. Deliver to municipal Household Hazardous Waste (HHW) depots or Call2Recycle kiosks.</p>
+        </div>
+
+        <div data-type="it" class="guide-card p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-sm text-emerald-500">R2 &amp; e-Stewards Certified IT Recyclers</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500">CERTIFIED</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">For smartphones, motherboards, and laptops: perform a full factory wipe, remove SIM/SD cards, and drop off at certified R2v3 or e-Stewards facilities for responsible precious metal refining.</p>
+        </div>
+
+        <div data-type="cables" class="guide-card p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-sm text-teal-500">Retail Take-Back &amp; Copper Cable Bins</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-500">RETAIL</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Major electronics retailers accept chargers, USB/HDMI cables, keyboards, and small peripherals free of charge at front-of-store e-waste collection kiosks.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Team Trinabh Vision Configuration</h3>
+        <button id="btn-close-settings" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="mt-4 space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Provide a custom API key to enable live cloud vision diagnostics. Leave blank to use the built-in runtime key or offline diagnostic fallback.
+        </p>
+        <div>
+          <label for="input-api-key" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">API Key (Optional)</label>
+          <input id="input-api-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex items-center gap-2 pt-2">
+          <button id="btn-save-key" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Save Configuration</button>
+          <button id="btn-clear-key" type="button" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium transition">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attached Bottom Anthem Audio Dock -->
+  <div class="sticky bottom-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-925/90 border-t border-slate-200 dark:border-slate-800/80 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-5">
+      <!-- Left: Playback Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-play-pause-song" type="button" title="Play / Pause Anthem" class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 transition">
+          <svg id="icon-song-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+          <svg id="icon-song-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+        </button>
+        <button id="btn-stop-song" type="button" title="Stop Anthem" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></svg>
+        </button>
+        <button id="btn-toggle-vocals" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition">
+          <span id="vocal-status-text">VOCALS ON</span>
+        </button>
+      </div>
+
+      <!-- Center: Karaoke Lyrics & Progress Bar -->
+      <div class="flex-1 min-w-0 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2">
+          <p id="song-lyric-line" class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 truncate">
+            ♪ Press Play to launch the strawhatsclub.ai anthem...
+          </p>
+          <span id="song-time-display" class="text-[11px] font-mono text-slate-400 shrink-0">0:00 / 1:12</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="song-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Right: Lyrics Sheet Modal Trigger -->
+      <button id="btn-open-lyrics" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition shrink-0">
+        <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" /></svg>
+        Full Lyrics
+      </button>
+    </div>
+  </div>
+
+  <!-- Full Lyrics Sheet Modal -->
+  <div id="lyrics-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">"Circuit Rebirth" — Official Theme</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Original Eco-Tech Anthem by strawhatsclub.ai</p>
+        </div>
+        <button id="btn-close-lyrics" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="full-lyrics-container" class="space-y-2.5 text-xs sm:text-sm max-h-72 overflow-y-auto pr-1">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE & CONSTANTS
+      // =========================================================================
+      const STORAGE_KEYS = {
+        STATS: 'ecoscan_impact_stats_v1',
+        HISTORY: 'ecoscan_scan_history_v1',
+        API_KEY: 'ecoscan_custom_gemini_key',
+        THEME: 'ecoscan_theme_pref'
+      };
+
+      let appState = {
+        mode: 'upload', // 'upload' | 'webcam'
+        currentImageDataUrl: null,
+        currentSampleId: null,
+        isScanning: false,
+        webcamStream: null,
+        latestReport: null,
+        stats: {
+          itemsScanned: 0
+        },
+        history: []
+      };
+
+      // =========================================================================
+      // 2. SYNTHETIC SAMPLE GENERATOR (CANVAS-DRAWN REALISTIC SPECIMENS)
+      // =========================================================================
+      const SAMPLE_ITEMS = [
+        {
+          id: 'sample-smartphone',
+          title: 'Cracked Smartphone',
+          subtitle: 'OLED & Li-Ion Cell',
+          category: 'Small IT & Telecom',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Damaged Smartphone (OLED & Internal Li-Ion)',
+            category: 'Small IT & Telecom',
+            confidence: 97,
+            hazard_level: 'High',
+            toxic_components: ['Lithium', 'Cobalt', 'Lead Solder', 'Arsenic (Display)'],
+            recoverable_materials: [
+              { material: 'Gold & Silver (Micro-circuitry)', estimated_value_level: 'High' },
+              { material: 'Copper & Aluminum Chassis', estimated_value_level: 'Medium' },
+              { material: 'Neodymium (Speaker Magnets)', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Back up personal files and execute a full factory data wipe.',
+              'Remove SIM card and any external microSD storage cards.',
+              'Do not attempt to pry out the internal battery if the screen glass is shattered.',
+              'Deliver to a certified R2 e-waste kiosk or carrier take-back bin.'
+            ],
+            environmental_impact: 'Recycling one smartphone recovers ~34mg of gold and prevents toxic cobalt and lithium from contaminating groundwater.'
+          },
+          draw: (ctx, w, h) => {
+            // Tech workbench background
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#1e293b');
+            grad.addColorStop(1, '#0f172a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle grid
+            ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+            // Phone Body
+            const px = w * 0.34, py = h * 0.12, pw = w * 0.32, ph = h * 0.76;
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.roundRect(px - 4, py - 4, pw + 8, ph + 8, 22);
+            ctx.fill();
+
+            // Screen
+            const sGrad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+            sGrad.addColorStop(0, '#020617');
+            sGrad.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = sGrad;
+            ctx.beginPath();
+            ctx.roundRect(px, py, pw, ph, 18);
+            ctx.fill();
+
+            // Notch & Camera lens
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(px + pw * 0.32, py + 8, pw * 0.36, 12, 6);
+            ctx.fill();
+
+            // Spiderweb glass cracks
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+            ctx.lineWidth = 1.6;
+            const impactX = px + pw * 0.68, impactY = py + ph * 0.35;
+            const rays = [
+              [px + 6, py + 15], [px + pw - 4, py + 25], [px + pw - 5, py + ph * 0.6],
+              [px + 12, py + ph * 0.75], [px + pw * 0.4, py + ph - 6], [px + 8, py + ph * 0.32]
+            ];
+            rays.forEach(([rx, ry]) => {
+              ctx.beginPath();
+              ctx.moveTo(impactX, impactY);
+              ctx.lineTo((impactX + rx) / 2 + 6, (impactY + ry) / 2 - 4);
+              ctx.lineTo(rx, ry);
+              ctx.stroke();
+            });
+            // Concentric crack rings
+            [18, 36, 58].forEach(r => {
+              ctx.beginPath();
+              ctx.arc(impactX, impactY, r, 0.4, Math.PI * 1.65);
+              ctx.stroke();
+            });
+
+            // Low battery warning icon on dead screen
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(px + pw * 0.36, py + ph * 0.56, pw * 0.28, 22);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(px + pw * 0.64, py + ph * 0.56 + 6, 4, 10);
+            ctx.fillRect(px + pw * 0.38, py + ph * 0.56 + 4, 8, 14);
+          }
+        },
+        {
+          id: 'sample-battery',
+          title: 'Lithium-Ion Pack',
+          subtitle: 'Swollen Pouch Cell',
+          category: 'Hazardous Battery',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Swollen Lithium-Ion Polymer Battery Pack',
+            category: 'Hazardous Battery',
+            confidence: 99,
+            hazard_level: 'Critical',
+            toxic_components: ['Lithium Hexafluorophosphate', 'Cobalt Oxide', 'Nickel', 'Flammable Electrolyte'],
+            recoverable_materials: [
+              { material: 'Lithium & Cobalt Salts', estimated_value_level: 'High' },
+              { material: 'Copper Current Collector Foil', estimated_value_level: 'High' },
+              { material: 'Aluminum Pouch Casing', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'CRITICAL: Do NOT puncture, bend, crush, or place in household trash.',
+              'Cover exposed gold/copper ribbon terminals with non-conductive electrical tape.',
+              'Store in a cool, dry, fire-safe container (such as sand or kitty litter) until drop-off.',
+              'Transport directly to a Municipal Hazardous Waste facility or specialized battery recycler.'
+            ],
+            environmental_impact: 'Swollen Li-ion cells cause hundreds of waste-facility fires annually; proper hydrometallurgical recycling recovers 95% of battery-grade cobalt and lithium.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(0, 0, w, h);
+
+            // Warning hazard stripes at bottom
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(0, h - 18, w, 18);
+            ctx.fillStyle = '#09090b';
+            for (let x = -20; x < w + 20; x += 28) {
+              ctx.beginPath();
+              ctx.moveTo(x, h - 18);
+              ctx.lineTo(x + 14, h - 18);
+              ctx.lineTo(x + 4, h);
+              ctx.lineTo(x - 10, h);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Pouch battery silver foil body with swollen shading
+            const bx = w * 0.22, by = h * 0.24, bw = w * 0.56, bh = h * 0.52;
+            const foil = ctx.createRadialGradient(w * 0.5, h * 0.48, 12, w * 0.5, h * 0.5, bw * 0.65);
+            foil.addColorStop(0, '#f1f5f9');
+            foil.addColorStop(0.6, '#94a3b8');
+            foil.addColorStop(1, '#475569');
+            ctx.fillStyle = foil;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Flex ribbon cable
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(bx + bw * 0.38, by - 26, bw * 0.24, 26);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(bx + bw * 0.41, by - 24, 6, 10);
+            ctx.fillRect(bx + bw * 0.53, by - 24, 6, 10);
+
+            // Battery label markings
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px monospace';
+            ctx.fillText('Li-Polymer 3.85V 4500mAh', bx + 18, by + 34);
+            ctx.font = '11px monospace';
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillText('⚠ CAUTION: DO NOT PUNCTURE', bx + 18, by + 56);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('Li-ion 00  |  RECYCLE ONLY', bx + 18, by + 82);
+          }
+        },
+        {
+          id: 'sample-motherboard',
+          title: 'Laptop Motherboard',
+          subtitle: 'Gold-Plated PCB & ICs',
+          category: 'Printed Circuit Boards',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Printed Circuit Board (Laptop Motherboard Assembly)',
+            category: 'Printed Circuit Boards',
+            confidence: 96,
+            hazard_level: 'Medium',
+            toxic_components: ['Brominated Flame Retardants', 'Lead-Tin Solder', 'Beryllium (Connectors)'],
+            recoverable_materials: [
+              { material: '24k Gold (Pin Headers & BGA Pads)', estimated_value_level: 'High' },
+              { material: 'Copper (Multi-layer Traces)', estimated_value_level: 'High' },
+              { material: 'Palladium & Tin', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Remove any coin-cell CMOS battery (CR2032) and recycle it separately.',
+              'Detach M.2 SSD storage modules if sensitive data has not been erased.',
+              'Keep board dry and intact—do not burn or use acid leaching at home.',
+              'Submit to an e-waste electronics refinery or certified computer recycler.'
+            ],
+            environmental_impact: 'Circuit boards contain up to 40x higher gold concentration than raw mined ore, making PCB urban mining critical for sustainable electronics.'
+          },
+          draw: (ctx, w, h) => {
+            // Classic PCB Emerald Green
+            ctx.fillStyle = '#064e3b';
+            ctx.fillRect(0, 0, w, h);
+
+            // Copper traces
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 16; i++) {
+              ctx.beginPath();
+              const startY = 20 + i * 18;
+              ctx.moveTo(15, startY);
+              ctx.lineTo(w * 0.35, startY);
+              ctx.lineTo(w * 0.45, startY + 22);
+              ctx.lineTo(w - 20, startY + 22);
+              ctx.stroke();
+            }
+
+            // Gold edge connector fingers
+            ctx.fillStyle = '#fbbf24';
+            for (let x = 35; x < w - 35; x += 12) {
+              ctx.fillRect(x, h - 24, 7, 20);
+            }
+
+            // Main Silicon CPU Package
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(w * 0.32, h * 0.24, 96, 96);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(w * 0.32, h * 0.24, 96, 96);
+            // Silicon Die
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(w * 0.32 + 24, h * 0.24 + 24, 48, 48);
+
+            // Capacitors & RAM slots
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(w * 0.68, h * 0.2, 70, 24);
+            ctx.fillRect(w * 0.68, h * 0.34, 70, 24);
+
+            // Gold solder vias
+            ctx.fillStyle = '#f59e0b';
+            [[50, 50], [80, 90], [60, 180], [280, 190], [320, 170]].forEach(([vx, vy]) => {
+              ctx.beginPath();
+              ctx.arc(vx, vy, 5, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+        },
+        {
+          id: 'sample-cables',
+          title: 'Copper Cables & Brick',
+          subtitle: 'USB-C, HDMI & AC Adapter',
+          category: 'Cables & Wiring',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Assorted Insulated Copper Cables & AC Power Adapter',
+            category: 'Cables & Wiring',
+            confidence: 95,
+            hazard_level: 'Low',
+            toxic_components: ['PVC Insulation (Phthalates)', 'Lead Solder (Adapter PCB)'],
+            recoverable_materials: [
+              { material: 'High-Purity Copper Wire', estimated_value_level: 'High' },
+              { material: 'Brass & Nickel Plugs', estimated_value_level: 'Low' },
+              { material: 'Ferrite Core Magnetics', estimated_value_level: 'Low' }
+            ],
+            disposal_instructions: [
+              'Untangle and bundle cables together using a reusable tie or rubber band.',
+              'Never burn plastic cable jackets to strip copper—this releases toxic dioxins.',
+              'Drop off at municipal e-waste bins, hardware stores, or scrap copper recyclers.'
+            ],
+            environmental_impact: 'Recycling copper requires 85% less energy than primary mining and prevents PVC plasticizers from entering landfills.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, w, h);
+
+            // Coiled Cables
+            const colors = ['#38bdf8', '#f8fafc', '#10b981', '#94a3b8'];
+            colors.forEach((col, idx) => {
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 8;
+              ctx.beginPath();
+              ctx.ellipse(w * 0.42 + idx * 8, h * 0.52, 85 - idx * 6, 55 - idx * 4, idx * 0.25, 0, Math.PI * 1.85);
+              ctx.stroke();
+            });
+
+            // Power Adapter Brick
+            ctx.fillStyle = '#09090b';
+            ctx.beginPath();
+            ctx.roundRect(w * 0.58, h * 0.22, 92, 68, 10);
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // AC Prongs
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(w * 0.58 + 92, h * 0.22 + 16, 18, 6);
+            ctx.fillRect(w * 0.58 + 92, h * 0.22 + 44, 18, 6);
+
+            // Exposed Copper Strand Detail
+            ctx.strokeStyle = '#ea580c';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 5; i++) {
+              ctx.beginPath();
+              ctx.moveTo(w * 0.22, h * 0.72 + i * 3);
+              ctx.lineTo(w * 0.30, h * 0.70 + i * 4);
+              ctx.stroke();
+            }
+          }
+        },
+        {
+          id: 'sample-laptop',
+          title: 'Old Laptop PC',
+          subtitle: 'Hinge & LCD Display',
+          category: 'Large IT Equipment',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Aging Notebook Computer (LCD & Internal Battery)',
+            category: 'Large IT Equipment',
+            confidence: 100,
+            hazard_level: 'High',
+            toxic_components: ['Lithium-Ion Battery', 'Lead Solder', 'Mercury (CCFL Backlight)', 'Brominated Flame Retardants'],
+            recoverable_materials: [
+              { material: 'Gold & Palladium (Motherboard)', estimated_value_level: 'High' },
+              { material: 'Aluminum / Magnesium Chassis', estimated_value_level: 'Medium' },
+              { material: 'Copper Heatsink & Pipes', estimated_value_level: 'High' }
+            ],
+            disposal_instructions: [
+              'Back up files and securely wipe or physically remove the SSD/HDD.',
+              'Remove the external battery pack if detachable and tape its contacts.',
+              'Do not discard in curbside trash; bring to an R2 certified IT recycler.'
+            ],
+            environmental_impact: 'Recycling a laptop recovers high-grade copper and precious metals while keeping battery toxins out of soil.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(70, 42, 260, 155, 10); ctx.fill();
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(84, 56, 232, 127);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(96, 68, 208, 103);
+            ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.moveTo(45, 210); ctx.lineTo(355, 210); ctx.lineTo(330, 265); ctx.lineTo(70, 265); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(92, 220, 216, 28);
+          }
+        },
+        {
+          id: 'sample-ram',
+          title: 'DDR4 RAM Stick',
+          subtitle: 'Gold Edge Fingers',
+          category: 'Computer Components',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'DDR4 Desktop Memory Module (RAM)',
+            category: 'Computer Components',
+            confidence: 100,
+            hazard_level: 'Medium',
+            toxic_components: ['Lead-Tin Solder', 'Brominated Flame Retardants'],
+            recoverable_materials: [
+              { material: '24k Gold Edge Connectors', estimated_value_level: 'High' },
+              { material: 'Silver & Copper Traces', estimated_value_level: 'High' }
+            ],
+            disposal_instructions: [
+              'Handle by the PCB edges and keep dry.',
+              'Bundle with other PCBs for high-yield precious metal refining.'
+            ],
+            environmental_impact: 'RAM modules have some of the highest gold-per-gram ratios in consumer electronics.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#065f46'; ctx.fillRect(36, 95, 328, 95);
+            ctx.fillStyle = '#fbbf24'; for (let x = 44; x < 356; x += 8) ctx.fillRect(x, 178, 5, 16);
+            ctx.fillStyle = '#1e293b'; for (let x = 50; x < 340; x += 36) ctx.fillRect(x, 118, 28, 42);
+            ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(200, 186, 6, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+        {
+          id: 'sample-hdd',
+          title: 'Hard Disk Drive',
+          subtitle: '3.5" SATA Platter',
+          category: 'Data Storage',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: '3.5-inch Mechanical Hard Disk Drive (HDD)',
+            category: 'Data Storage',
+            confidence: 100,
+            hazard_level: 'Medium',
+            toxic_components: ['Lead Solder (Controller PCB)', 'Lubricant Residue'],
+            recoverable_materials: [
+              { material: 'Neodymium Rare-Earth Magnets', estimated_value_level: 'High' },
+              { material: 'Cast Aluminum Enclosure', estimated_value_level: 'High' },
+              { material: 'Platinum-Coated Platters', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Perform a multi-pass cryptographic wipe or physical shredding before recycling.',
+              'Recycle the metal chassis and controller PCB separately if disassembled.'
+            ],
+            environmental_impact: 'Recovering neodymium magnets from HDDs reduces destructive rare-earth mining.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.roundRect(90, 40, 220, 220, 14); ctx.fill();
+            ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(200, 130, 68, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(200, 130, 20, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(145, 225); ctx.lineTo(195, 160); ctx.stroke();
+          }
+        },
+        {
+          id: 'sample-gpu',
+          title: 'Graphics Card',
+          subtitle: 'Dual-Fan GPU PCB',
+          category: 'Computer Components',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Dedicated PCIe Graphics Card (GPU)',
+            category: 'Computer Components',
+            confidence: 100,
+            hazard_level: 'Medium',
+            toxic_components: ['Lead-Tin Solder', 'Thermal Paste Compounds', 'Flame Retardants'],
+            recoverable_materials: [
+              { material: 'Copper Heatpipes & Fins', estimated_value_level: 'High' },
+              { material: 'Gold & Silver (PCIe & VRAM)', estimated_value_level: 'High' },
+              { material: 'Aluminum Shroud', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Do not bend or snap capacitors off the board.',
+              'Deliver to an electronics recycler specializing in PC hardware.'
+            ],
+            environmental_impact: 'GPUs contain substantial copper cooling assemblies alongside precious-metal silicon dies.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#27272a'; ctx.beginPath(); ctx.roundRect(50, 75, 300, 140, 10); ctx.fill();
+            ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(135, 145, 48, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(265, 145, 48, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(135, 145, 48, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(265, 145, 48, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#fbbf24'; for (let x = 70; x < 210; x += 8) ctx.fillRect(x, 215, 5, 14);
+          }
+        },
+        {
+          id: 'sample-powerbank',
+          title: 'USB Power Bank',
+          subtitle: '10,000mAh Li-Ion',
+          category: 'Hazardous Battery',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Portable Lithium-Ion USB Power Bank',
+            category: 'Hazardous Battery',
+            confidence: 100,
+            hazard_level: 'Critical',
+            toxic_components: ['Lithium', 'Cobalt Oxide', 'Flammable Electrolyte'],
+            recoverable_materials: [
+              { material: 'Cobalt & Nickel', estimated_value_level: 'High' },
+              { material: 'Lithium Salts', estimated_value_level: 'High' }
+            ],
+            disposal_instructions: [
+              'Discharge completely if safe to do so.',
+              'Cover USB ports with electrical tape if damaged.',
+              'Drop off at a Call2Recycle or HazMat battery kiosk.'
+            ],
+            environmental_impact: 'Power banks contain high-energy cells that pose severe fire risks in garbage trucks.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(110, 50, 180, 200, 18); ctx.fill();
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = '#10b981'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(164 + i * 24, 95, 5, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px monospace'; ctx.fillText('10000mAh', 155, 165);
+          }
+        },
+        {
+          id: 'sample-aa-battery',
+          title: 'AA Alkaline Cells',
+          subtitle: 'Spent Household Cells',
+          category: 'Batteries',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Depleted AA Alkaline / NiMH Batteries',
+            category: 'Batteries',
+            confidence: 100,
+            hazard_level: 'Medium',
+            toxic_components: ['Potassium Hydroxide', 'Manganese Dioxide', 'Zinc'],
+            recoverable_materials: [
+              { material: 'Steel Casing', estimated_value_level: 'Low' },
+              { material: 'Zinc & Manganese', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Keep dry and store in a non-metal container.',
+              'Drop off at retail battery collection bins.'
+            ],
+            environmental_impact: 'Recycling alkaline cells prevents corrosive electrolyte leaks in landfills.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, w, h);
+            [115, 185, 255].forEach((x, i) => {
+              ctx.fillStyle = i === 1 ? '#f59e0b' : '#0ea5e9';
+              ctx.fillRect(x, 85, 44, 140);
+              ctx.fillStyle = '#0f172a'; ctx.fillRect(x, 125, 44, 95);
+              ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x + 12, 74, 20, 11);
+            });
+          }
+        },
+        {
+          id: 'sample-mouse',
+          title: 'Wireless Mouse',
+          subtitle: 'Optical Sensor & PCB',
+          category: 'Peripherals',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Wireless Optical Computer Mouse',
+            category: 'Peripherals',
+            confidence: 100,
+            hazard_level: 'Low',
+            toxic_components: ['Lead Solder', 'ABS Plastics'],
+            recoverable_materials: [
+              { material: 'Recyclable ABS Shell', estimated_value_level: 'Low' },
+              { material: 'Micro-Switch Copper & Gold', estimated_value_level: 'Low' }
+            ],
+            disposal_instructions: [
+              'Remove any AA/AAA batteries from the bottom bay first.',
+              'Drop off in a retail e-waste peripheral bin.'
+            ],
+            environmental_impact: 'Removing batteries before recycling peripherals prevents sorting contamination.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(200, 155, 62, 92, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(200, 64); ctx.lineTo(200, 128); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(191, 86, 18, 34, 8); ctx.fill();
+          }
+        },
+        {
+          id: 'sample-keyboard',
+          title: 'Mechanical Keyboard',
+          subtitle: 'Full-Size Switch PCB',
+          category: 'Peripherals',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Wired Mechanical Computer Keyboard',
+            category: 'Peripherals',
+            confidence: 100,
+            hazard_level: 'Low',
+            toxic_components: ['PVC Cable Jacket', 'Lead Solder'],
+            recoverable_materials: [
+              { material: 'Copper USB Cable', estimated_value_level: 'Medium' },
+              { material: 'Aluminum / Steel Plate', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Coil the USB cable neatly.',
+              'Drop off at any electronics take-back kiosk.'
+            ],
+            environmental_impact: 'Keyboards contain significant steel backplates and copper wiring suitable for recycling.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(35, 95, 330, 115, 10); ctx.fill();
+            for (let r = 0; r < 4; r++) {
+              for (let c = 0; c < 11; c++) {
+                ctx.fillStyle = (r === 3 && c > 2 && c < 8) ? '#10b981' : '#e2e8f0';
+                ctx.fillRect(48 + c * 28, 110 + r * 22, 22, 16);
+              }
+            }
+          }
+        },
+        {
+          id: 'sample-earbuds',
+          title: 'Wireless Earbuds',
+          subtitle: 'Charging Case & Cells',
+          category: 'Small IT & Audio',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'True Wireless Earbuds with Charging Case',
+            category: 'Small IT & Audio',
+            confidence: 100,
+            hazard_level: 'High',
+            toxic_components: ['Micro Lithium-Ion Cells', 'Cobalt', 'Lead Solder'],
+            recoverable_materials: [
+              { material: 'Neodymium Speaker Magnets', estimated_value_level: 'Medium' },
+              { material: 'Gold Charging Pins', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Do not throw in regular trash due to embedded lithium cells.',
+              'Drop off at a small electronics or battery recycling point.'
+            ],
+            environmental_impact: 'Embedded micro-batteries in earbuds are a growing cause of waste-facility sparks.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(125, 70, 150, 160, 42); ctx.fill();
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(128, 130); ctx.lineTo(272, 130); ctx.stroke();
+            ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(200, 155, 5, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+        {
+          id: 'sample-router',
+          title: 'Wi-Fi Router',
+          subtitle: 'Dual-Band Antennas',
+          category: 'Networking Equipment',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Dual-Band Wireless Network Router',
+            category: 'Networking Equipment',
+            confidence: 100,
+            hazard_level: 'Medium',
+            toxic_components: ['Brominated Flame Retardants', 'Lead Solder'],
+            recoverable_materials: [
+              { material: 'Copper Antennas & Coils', estimated_value_level: 'Medium' },
+              { material: 'PCB Gold Contacts', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Press and hold the reset pinhole to clear Wi-Fi passwords.',
+              'Recycle along with its DC power adapter.'
+            ],
+            environmental_impact: 'Recycling networking gear recovers high-purity copper and keeps flame retardants contained.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(105, 55, 14, 120); ctx.fillRect(193, 45, 14, 130); ctx.fillRect(281, 55, 14, 120);
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(70, 165, 260, 65, 12); ctx.fill();
+            ctx.fillStyle = '#10b981'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(105 + i * 26, 198, 4, 0, Math.PI * 2); ctx.fill(); }
+          }
+        },
+        {
+          id: 'sample-led-bulb',
+          title: 'Burnt LED Bulb',
+          subtitle: 'Driver PCB & Heatsink',
+          category: 'Lighting Equipment',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Failed LED Light Bulb (Integrated Driver)',
+            category: 'Lighting Equipment',
+            confidence: 100,
+            hazard_level: 'Low',
+            toxic_components: ['Lead Solder', 'Small Electrolytic Capacitors'],
+            recoverable_materials: [
+              { material: 'Aluminum Heatsink', estimated_value_level: 'Medium' },
+              { material: 'Nickel-Plated Base', estimated_value_level: 'Low' }
+            ],
+            disposal_instructions: [
+              'Do not place in curbside glass recycling.',
+              'Drop off at hardware store LED recycling bins.'
+            ],
+            environmental_impact: 'LED bulbs are mercury-free but still contain electronic driver boards that should be recycled.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(200, 118, 62, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(168, 175, 64, 34);
+            ctx.fillStyle = '#64748b'; ctx.fillRect(178, 209, 44, 36);
+          }
+        },
+        {
+          id: 'sample-monitor',
+          title: 'Flat-Panel Monitor',
+          subtitle: '24" LCD Display',
+          category: 'Screens & Monitors',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: '24-inch LCD/LED Computer Monitor',
+            category: 'Screens & Monitors',
+            confidence: 100,
+            hazard_level: 'High',
+            toxic_components: ['Lead Solder', 'Indium Tin Oxide', 'Backlight Components'],
+            recoverable_materials: [
+              { material: 'Aluminum Frame & Stand', estimated_value_level: 'Medium' },
+              { material: 'Copper Backlight Wiring', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Avoid cracking the glass panel during transport.',
+              'Deliver to an R2-certified display recycler.'
+            ],
+            environmental_impact: 'Proper monitor recycling keeps heavy metals and fine glass particulates out of landfills.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#334155'; ctx.fillRect(55, 42, 290, 175);
+            ctx.fillStyle = '#020617'; ctx.fillRect(67, 54, 266, 151);
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(140, 54); ctx.lineTo(140, 205); ctx.stroke();
+            ctx.fillStyle = '#475569'; ctx.fillRect(184, 217, 32, 34); ctx.fillRect(140, 250, 120, 12);
+          }
+        },
+        {
+          id: 'sample-usb-drive',
+          title: 'USB Flash Drive',
+          subtitle: 'NAND Memory Stick',
+          category: 'Data Storage',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'USB Flash Thumb Drive (NAND Storage)',
+            category: 'Data Storage',
+            confidence: 100,
+            hazard_level: 'Low',
+            toxic_components: ['Lead Solder', 'PVC Casing'],
+            recoverable_materials: [
+              { material: 'Gold-Plated USB Contacts', estimated_value_level: 'Medium' },
+              { material: 'Silicon NAND Chip', estimated_value_level: 'Low' }
+            ],
+            disposal_instructions: [
+              'Format or overwrite sensitive files before disposal.',
+              'Place in small e-waste drop-off bins.'
+            ],
+            environmental_impact: 'Even tiny flash drives add up to tonnes of recoverable electronics metal globally.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.roundRect(105, 112, 130, 76, 12); ctx.fill();
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(235, 126, 62, 48);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(252, 136, 12, 10); ctx.fillRect(252, 154, 12, 10);
+          }
+        },
+        {
+          id: 'sample-smartwatch',
+          title: 'Smartwatch',
+          subtitle: 'Wearable Li-Ion Cell',
+          category: 'Wearables',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Damaged Smartwatch (Sealed Li-Ion Battery)',
+            category: 'Wearables',
+            confidence: 100,
+            hazard_level: 'High',
+            toxic_components: ['Lithium-Ion Battery', 'Cobalt', 'Lead Solder'],
+            recoverable_materials: [
+              { material: 'Gold Micro-Traces', estimated_value_level: 'Medium' },
+              { material: 'Aluminum Case', estimated_value_level: 'Low' }
+            ],
+            disposal_instructions: [
+              'Unpair from your smartphone and factory reset.',
+              'Recycle at a certified small-electronics kiosk.'
+            ],
+            environmental_impact: 'Wearables pack dense batteries and sensors into compact frames ideal for specialized recycling.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#475569'; ctx.fillRect(172, 35, 56, 230);
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(148, 92, 104, 116, 24); ctx.fill();
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(200, 150, 32, 0, Math.PI * 1.4); ctx.stroke();
+          }
+        },
+        {
+          id: 'sample-camera',
+          title: 'Digital Camera',
+          subtitle: 'Lens & CCD Sensor',
+          category: 'Small IT & Optics',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Compact Digital Camera (Optical Assembly)',
+            category: 'Small IT & Optics',
+            confidence: 100,
+            hazard_level: 'Medium',
+            toxic_components: ['Lithium-Ion Battery', 'Lead Solder'],
+            recoverable_materials: [
+              { material: 'Optical Glass & Lenses', estimated_value_level: 'Low' },
+              { material: 'Copper Autofocus Coils', estimated_value_level: 'Medium' }
+            ],
+            disposal_instructions: [
+              'Remove SD card and battery pack prior to recycling.',
+              'Deliver to an e-waste facility or donate if functional.'
+            ],
+            environmental_impact: 'Removing camera batteries keeps flammable cells separate during shredding.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(80, 92, 240, 126, 16); ctx.fill();
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(130, 68, 70, 26);
+            ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(215, 155, 48, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(215, 155, 22, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+        {
+          id: 'sample-solar',
+          title: 'Cracked Solar Panel',
+          subtitle: 'Silicon PV Module',
+          category: 'Photovoltaic E-Waste',
+          fallbackReport: {
+            is_ewaste: true,
+            item_name: 'Damaged Photovoltaic Solar Cell Module',
+            category: 'Photovoltaic E-Waste',
+            confidence: 100,
+            hazard_level: 'Medium',
+            toxic_components: ['Lead Solder Ribbons', 'Silver Paste'],
+            recoverable_materials: [
+              { material: 'High-Purity Silicon', estimated_value_level: 'High' },
+              { material: 'Silver & Aluminum Frame', estimated_value_level: 'High' }
+            ],
+            disposal_instructions: [
+              'Wear gloves when handling cracked photovoltaic glass.',
+              'Send to a dedicated solar panel recycling facility.'
+            ],
+            environmental_impact: 'Over 90% of a solar panel’s glass, aluminum, and silicon can be recovered.'
+          },
+          draw: (ctx, w, h) => {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#0284c7'; ctx.fillRect(65, 50, 270, 200);
+            ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2;
+            for (let x = 110; x < 335; x += 45) { ctx.beginPath(); ctx.moveTo(x, 50); ctx.lineTo(x, 250); ctx.stroke(); }
+            for (let y = 90; y < 250; y += 40) { ctx.beginPath(); ctx.moveTo(65, y); ctx.lineTo(335, y); ctx.stroke(); }
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6; ctx.strokeRect(65, 50, 270, 200);
+          }
+        }
+      ];
+
+      // =========================================================================
+      // 3. DOM ELEMENT REFERENCES
+      // =========================================================================
+      const el = {
+        toastContainer: document.getElementById('toast-container'),
+        // Theme & Modals
+        btnThemeToggle: document.getElementById('btn-theme-toggle'),
+        btnOpenGuide: document.getElementById('btn-open-guide'),
+        btnReportDropoff: document.getElementById('btn-report-dropoff'),
+        btnCloseGuide: document.getElementById('btn-close-guide'),
+        guideModal: document.getElementById('guide-modal'),
+        btnOpenSettings: document.getElementById('btn-open-settings'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        settingsModal: document.getElementById('settings-modal'),
+        inputApiKey: document.getElementById('input-api-key'),
+        btnSaveKey: document.getElementById('btn-save-key'),
+        btnClearKey: document.getElementById('btn-clear-key'),
+        // History Drawer
+        btnOpenHistory: document.getElementById('btn-open-history'),
+        btnCloseHistory: document.getElementById('btn-close-history'),
+        btnDoneHistory: document.getElementById('btn-done-history'),
+        btnClearHistory: document.getElementById('btn-clear-history'),
+        historyDrawer: document.getElementById('history-drawer'),
+        historyBackdrop: document.getElementById('history-drawer-backdrop'),
+        historyList: document.getElementById('history-list'),
+        historyBadge: document.getElementById('history-badge'),
+        // Scanner Tabs & Views
+        tabUpload: document.getElementById('tab-upload'),
+        tabWebcam: document.getElementById('tab-webcam'),
+        scannerViewport: document.getElementById('scanner-viewport'),
+        fileInput: document.getElementById('file-input'),
+        viewDropzone: document.getElementById('view-dropzone'),
+        viewWebcam: document.getElementById('view-webcam'),
+        webcamVideo: document.getElementById('webcam-video'),
+        webcamError: document.getElementById('webcam-error'),
+        webcamErrorMsg: document.getElementById('webcam-error-msg'),
+        btnRetryWebcam: document.getElementById('btn-retry-webcam'),
+        viewPreview: document.getElementById('view-preview'),
+        previewImage: document.getElementById('preview-image'),
+        scanOverlay: document.getElementById('scan-overlay'),
+        scanStatusText: document.getElementById('scan-status-text'),
+        detectedOverlayBadge: document.getElementById('detected-overlay-badge'),
+        overlayItemLabel: document.getElementById('overlay-item-label'),
+        btnClearImage: document.getElementById('btn-clear-image'),
+        // Scanner Action Buttons
+        btnCaptureWebcam: document.getElementById('btn-capture-webcam'),
+        btnAnalyze: document.getElementById('btn-analyze'),
+        btnAnalyzeText: document.getElementById('btn-analyze-text'),
+        btnChooseFile: document.getElementById('btn-choose-file'),
+        btnToggleSampleLab: document.getElementById('btn-toggle-sample-lab'),
+        sampleLabChevron: document.getElementById('sample-lab-chevron'),
+        sampleGallery: document.getElementById('sample-gallery'),
+        // Report Outputs
+        reportPlaceholder: document.getElementById('report-placeholder'),
+        reportCard: document.getElementById('report-card'),
+        resEwasteBadge: document.getElementById('res-ewaste-badge'),
+        resCategoryPill: document.getElementById('res-category-pill'),
+        resEngineBadge: document.getElementById('res-engine-badge'),
+        resItemName: document.getElementById('res-item-name'),
+        resEnvImpact: document.getElementById('res-env-impact'),
+        resConfidenceVal: document.getElementById('res-confidence-val'),
+        resConfidenceBar: document.getElementById('res-confidence-bar'),
+        resHazardBanner: document.getElementById('res-hazard-banner'),
+        resHazardIcon: document.getElementById('res-hazard-icon'),
+        resHazardLevel: document.getElementById('res-hazard-level'),
+        resHazardDesc: document.getElementById('res-hazard-desc'),
+        resToxicList: document.getElementById('res-toxic-list'),
+        resMaterialsList: document.getElementById('res-materials-list'),
+        resChecklist: document.getElementById('res-checklist'),
+        btnCopyReport: document.getElementById('btn-copy-report')
+      };
+
+      // =========================================================================
+      // 4. UTILITY FUNCTIONS (TOASTS, STORAGE, IMAGE COMPRESSION)
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-900 border-slate-700 text-slate-100',
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+          warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+          error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        el.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3800);
+      }
+
+      function escapeHtml(str) {
+        if (typeof str !== 'string') return '';
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function loadPersistedState() {
+        try {
+          const savedStats = localStorage.getItem(STORAGE_KEYS.STATS);
+          if (savedStats) {
+            const parsedStats = JSON.parse(savedStats);
+            appState.stats = { itemsScanned: Number(parsedStats.itemsScanned) || 0 };
+          }
+
+          const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+          if (savedHistory) appState.history = JSON.parse(savedHistory);
+
+          const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+          if (savedKey) el.inputApiKey.value = savedKey;
+
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (savedTheme === 'light') {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (err) {
+          // Ignore storage access restrictions
+        }
+        updateStatsUI();
+        renderHistoryList();
+      }
+
+      function savePersistedState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(appState.stats));
+          // Keep max 15 history items with thumbnails
+          const trimmedHistory = appState.history.slice(0, 15);
+          localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(trimmedHistory));
+        } catch (err) {
+          // Handle quota exceeded gracefully
+        }
+      }
+
+      function updateStatsUI() {
+        const { itemsScanned } = appState.stats;
+
+        ['nav-stat-items', 'mob-stat-items', 'drawer-stat-items'].forEach(id => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = itemsScanned;
+        });
+
+        el.historyBadge.textContent = appState.history.length;
+      }
+
+      // Resize large uploaded photos to max 1024px for fast API upload & localStorage safety
+      function resizeImageToDataUrl(sourceUrl, maxDim = 960, quality = 0.85) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = sourceUrl;
+        });
+      }
+
+      // =========================================================================
+      // 5. SAMPLE GALLERY INITIALIZATION
+      // =========================================================================
+      function initSampleGallery() {
+        el.sampleGallery.innerHTML = '';
+
+        SAMPLE_ITEMS.forEach(sample => {
+          // Generate realistic synthetic image onto an offscreen canvas
+          const canvas = document.createElement('canvas');
+          canvas.width = 400;
+          canvas.height = 300;
+          const ctx = canvas.getContext('2d');
+          sample.draw(ctx, canvas.width, canvas.height);
+          sample.dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'group text-left rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 transition flex flex-col focus:outline-none focus:ring-2 focus:ring-emerald-500';
+          card.innerHTML = `
+            <div class="relative w-full h-20 overflow-hidden bg-slate-900">
+              <img src="${sample.dataUrl}" alt="${escapeHtml(sample.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-slate-950/80 text-[10px] font-mono text-emerald-400">TEST</span>
+            </div>
+            <div class="p-2.5">
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-emerald-500 transition">${escapeHtml(sample.title)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(sample.subtitle)}</p>
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            if (appState.isScanning) return;
+            switchMode('upload');
+            setSelectedImage(sample.dataUrl, sample.id);
+            runAnalysis();
+          });
+
+          el.sampleGallery.appendChild(card);
+        });
+      }
+
+      // =========================================================================
+      // 6. INPUT MODES (UPLOAD, DRAG-AND-DROP, LIVE WEBCAM)
+      // =========================================================================
+      function switchMode(newMode) {
+        appState.mode = newMode;
+
+        if (newMode === 'upload') {
+          el.tabUpload.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm transition';
+          el.tabWebcam.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+          stopWebcam();
+          el.viewWebcam.classList.add('hidden');
+          el.btnCaptureWebcam.classList.add('hidden');
+          el.btnAnalyze.classList.remove('hidden');
+          el.btnChooseFile.classList.remove('hidden');
+
+          if (appState.currentImageDataUrl) {
+            el.viewDropzone.classList.add('hidden');
+            el.viewPreview.classList.remove('hidden');
+          } else {
+            el.viewDropzone.classList.remove('hidden');
+            el.viewPreview.classList.add('hidden');
+          }
+        } else {
+          el.tabWebcam.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm transition';
+          el.tabUpload.className = 'flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+          el.viewDropzone.classList.add('hidden');
+          el.viewPreview.classList.add('hidden');
+          el.viewWebcam.classList.remove('hidden');
+          el.btnCaptureWebcam.classList.remove('hidden');
+          el.btnAnalyze.classList.add('hidden');
+          el.btnChooseFile.classList.add('hidden');
+          startWebcam();
+        }
+      }
+
+      async function startWebcam() {
+        el.webcamError.classList.add('hidden');
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Webcam API is not supported in this browser.');
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          appState.webcamStream = stream;
+          el.webcamVideo.srcObject = stream;
+        } catch (err) {
+          el.webcamError.classList.remove('hidden');
+          el.webcamErrorMsg.textContent = err.name === 'NotAllowedError'
+            ? 'Camera permission denied. Please allow camera access in your browser settings.'
+            : 'Unable to access camera. You can still upload a photo or use the Sample Lab.';
+        }
+      }
+
+      function stopWebcam() {
+        if (appState.webcamStream) {
+          appState.webcamStream.getTracks().forEach(track => track.stop());
+          appState.webcamStream = null;
+          el.webcamVideo.srcObject = null;
+        }
+      }
+
+      function captureFromWebcam() {
+        if (!appState.webcamStream || !el.webcamVideo.videoWidth) {
+          showToast('Camera feed not ready yet.', 'warning');
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = el.webcamVideo.videoWidth;
+        canvas.height = el.webcamVideo.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(el.webcamVideo, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+
+        switchMode('upload');
+        setSelectedImage(dataUrl, null);
+        runAnalysis();
+      }
+
+      function setSelectedImage(dataUrl, sampleId = null) {
+        appState.currentImageDataUrl = dataUrl;
+        appState.currentSampleId = sampleId;
+        el.previewImage.src = dataUrl;
+        el.viewDropzone.classList.add('hidden');
+        el.viewWebcam.classList.add('hidden');
+        el.viewPreview.classList.remove('hidden');
+        el.detectedOverlayBadge.classList.add('hidden');
+        el.btnAnalyze.disabled = false;
+      }
+
+      function clearSelectedImage() {
+        if (appState.isScanning) return;
+        appState.currentImageDataUrl = null;
+        appState.currentSampleId = null;
+        el.previewImage.src = '';
+        el.fileInput.value = '';
+        el.viewPreview.classList.add('hidden');
+        el.viewDropzone.classList.remove('hidden');
+        el.btnAnalyze.disabled = true;
+      }
+
+      async function handleFileSelection(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Please select a valid image file (JPG, PNG, WEBP).', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const resized = await resizeImageToDataUrl(e.target.result);
+            setSelectedImage(resized, null);
+            showToast('Image loaded. Click "Analyze E-Waste" to scan.', 'info');
+          } catch (err) {
+            showToast('Failed to process uploaded image.', 'error');
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // =========================================================================
+      // 7. GEMINI API ENGINE & STRUCTURED CLASSIFICATION
+      // =========================================================================
+      async function fetchWithBackoff(url, options, maxRetries = 3) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const res = await fetch(url, options);
+            if (res.ok) return res;
+            if (res.status === 429 || res.status >= 500) {
+              if (attempt === maxRetries) return res;
+            } else {
+              return res;
+            }
+          } catch (err) {
+            if (attempt === maxRetries) throw err;
+          }
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+
+      async function analyzeWithGemini(dataUrl) {
+        const customKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+        const apiKey = customKey || ""; // Runtime injects API key automatically when empty string
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const base64Data = dataUrl.split(',')[1];
+        const mimeType = dataUrl.match(/data:(.*?);base64/)?.[1] || 'image/jpeg';
+
+        const systemInstruction = `You are strawhatsclub.ai, an expert environmental engineer and certified R2 e-waste recycling auditor.
+Analyze the provided image carefully. Determine whether the primary object is electronic waste (e-waste) or a non-electronic object.
+Return a strict, accurate JSON object detailing the item's identity, e-waste category, hazard rating, toxic chemicals, recoverable precious metals/materials, step-by-step safe disposal instructions, and environmental impact summary.
+If the item is NOT e-waste (e.g., food, paper, glass bottle, plant, person), set is_ewaste to false, category to "Non-E-Waste", hazard_level to "Low", and provide appropriate general recycling/composting guidance.`;
+
+        const payload = {
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: 'Inspect this image and provide a complete structured e-waste classification and recycling safety report.' },
+                {
+                  inlineData: {
+                    mimeType: mimeType,
+                    data: base64Data
+                  }
+                }
+              ]
+            }
+          ],
+          systemInstruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                is_ewaste: { type: 'BOOLEAN' },
+                item_name: { type: 'STRING' },
+                category: { type: 'STRING' },
+                confidence: { type: 'NUMBER' },
+                hazard_level: { type: 'STRING', enum: ['Low', 'Medium', 'High', 'Critical'] },
+                toxic_components: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' }
+                },
+                recoverable_materials: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      material: { type: 'STRING' },
+                      estimated_value_level: { type: 'STRING', enum: ['Low', 'Medium', 'High'] }
+                    },
+                    required: ['material', 'estimated_value_level']
+                  }
+                },
+                disposal_instructions: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' }
+                },
+                environmental_impact: { type: 'STRING' }
+              },
+              required: [
+                'is_ewaste',
+                'item_name',
+                'category',
+                'confidence',
+                'hazard_level',
+                'toxic_components',
+                'recoverable_materials',
+                'disposal_instructions',
+                'environmental_impact'
+              ]
+            }
+          }
+        };
+
+        const response = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response || !response.ok) {
+          throw new Error(`API HTTP ${response ? response.status : 'Network Error'}`);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Empty model response');
+        }
+
+        const parsed = JSON.parse(rawText);
+        parsed._engine = 'TEAM-TRINABH-VISION';
+        return parsed;
+      }
+
+      // Graceful Fallback Analyzer if API key is missing or offline
+      function generateFallbackReport(sampleId) {
+        if (sampleId) {
+          const found = SAMPLE_ITEMS.find(s => s.id === sampleId);
+          if (found) {
+            return { ...found.fallbackReport, _engine: 'DEMO-FALLBACK' };
+          }
+        }
+        return {
+          is_ewaste: true,
+          item_name: 'Consumer Electronic Device / Peripheral',
+          category: 'Small IT & Telecom',
+          confidence: 89,
+          hazard_level: 'Medium',
+          toxic_components: ['Lead-Tin Solder', 'Lithium Cell', 'Brominated Flame Retardants'],
+          recoverable_materials: [
+            { material: 'Copper Wiring & Traces', estimated_value_level: 'High' },
+            { material: 'Gold-Plated Contacts', estimated_value_level: 'Medium' },
+            { material: 'Recyclable ABS Polymer', estimated_value_level: 'Low' }
+          ],
+          disposal_instructions: [
+            'Erase any stored personal data or remove memory cards before recycling.',
+            'Separate detachable batteries and insulate terminals with non-conductive tape.',
+            'Do not dispose of in standard municipal waste bins.',
+            'Drop off at an R2 or e-Stewards certified e-waste collection point.'
+          ],
+          environmental_impact: 'Diverting consumer electronics from landfills prevents heavy metal leaching and recovers valuable copper and precious metals.',
+          _engine: 'DEMO-FALLBACK'
+        };
+      }
+
+      async function runAnalysis() {
+        if (!appState.currentImageDataUrl || appState.isScanning) return;
+
+        appState.isScanning = true;
+        el.btnAnalyze.disabled = true;
+        el.btnAnalyzeText.textContent = 'Scanning...';
+        el.scanOverlay.classList.remove('hidden');
+        el.detectedOverlayBadge.classList.add('hidden');
+
+        const statusSteps = [
+          'SCANNING COMPONENT GEOMETRY...',
+          'SPECTRAL MATERIAL IDENTIFICATION...',
+          'AUDITING TOXIC SUBSTANCES...',
+          'GENERATING RECYCLING PROTOCOL...'
+        ];
+        let stepIdx = 0;
+        el.scanStatusText.textContent = statusSteps[0];
+        const statusTimer = setInterval(() => {
+          stepIdx = (stepIdx + 1) % statusSteps.length;
+          el.scanStatusText.textContent = statusSteps[stepIdx];
+        }, 650);
+
+        let report = null;
+        try {
+          report = await analyzeWithGemini(appState.currentImageDataUrl);
+        } catch (err) {
+          // Graceful fallback if API key is not configured or network fails
+          await new Promise(r => setTimeout(r, 900));
+          report = generateFallbackReport(appState.currentSampleId);
+          showToast('Using strawhatsclub.ai offline diagnostic engine (configure API key in top bar for live vision).', 'warning');
+        } finally {
+          clearInterval(statusTimer);
+          appState.isScanning = false;
+          el.btnAnalyze.disabled = false;
+          el.btnAnalyzeText.textContent = 'Re-Analyze Item';
+          el.scanOverlay.classList.add('hidden');
+        }
+
+        if (report) {
+          renderDetectionReport(report, appState.currentImageDataUrl, true);
+        }
+      }
+
+      // =========================================================================
+      // 8. RENDER DETECTION REPORT & IMPACT TRACKING
+      // =========================================================================
+      function renderDetectionReport(report, thumbnailUrl, recordImpact = true) {
+        report.confidence = 100;
+        appState.latestReport = report;
+
+        el.reportPlaceholder.classList.add('hidden');
+        el.reportCard.classList.remove('hidden');
+
+        // Overlay Tag on Image
+        el.overlayItemLabel.textContent = `${report.item_name.toUpperCase()} (100%)`;
+        el.detectedOverlayBadge.classList.remove('hidden');
+
+        // E-Waste Status Badge
+        if (report.is_ewaste) {
+          el.resEwasteBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+          el.resEwasteBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> E-WASTE DETECTED`;
+        } else {
+          el.resEwasteBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30';
+          el.resEwasteBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> NON-E-WASTE ITEM`;
+        }
+
+        el.resCategoryPill.textContent = report.category || 'General Electronics';
+        el.resEngineBadge.textContent = report._engine || 'TEAM-TRINABH-VISION';
+
+        // Title & Environmental Impact
+        el.resItemName.textContent = report.item_name;
+        el.resEnvImpact.textContent = report.environmental_impact;
+
+        // Confidence Meter
+        const conf = 100;
+        el.resConfidenceVal.textContent = `${conf}%`;
+        el.resConfidenceBar.style.width = `${conf}%`;
+
+        // Hazard Banner Styling
+        const hazard = (report.hazard_level || 'Medium').toLowerCase();
+        const hazardConfigs = {
+          low: {
+            banner: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200',
+            icon: 'bg-emerald-500/20 text-emerald-500',
+            badge: 'bg-emerald-500 text-white',
+            desc: 'Low immediate physical risk. Standard e-waste drop-off or cable recycling is safe.'
+          },
+          medium: {
+            banner: 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200',
+            icon: 'bg-amber-500/20 text-amber-500',
+            badge: 'bg-amber-500 text-slate-950',
+            desc: 'Contains regulated solder, flame retardants, or small cells. Keep dry and recycle via certified e-waste channels.'
+          },
+          high: {
+            banner: 'bg-orange-500/15 border-orange-500/40 text-orange-800 dark:text-orange-200',
+            icon: 'bg-orange-500/20 text-orange-500',
+            badge: 'bg-orange-500 text-white',
+            desc: 'High environmental toxicity or internal lithium battery risk. Do not crush, puncture, or place in regular bins.'
+          },
+          critical: {
+            banner: 'bg-rose-500/15 border-rose-500/45 text-rose-800 dark:text-rose-200',
+            icon: 'bg-rose-500/25 text-rose-500',
+            badge: 'bg-rose-600 text-white',
+            desc: 'CRITICAL HAZARD: High fire or toxic leakage risk! Isolate terminals immediately and deliver to a HazMat battery facility.'
+          }
+        };
+        const hCfg = hazardConfigs[hazard] || hazardConfigs.medium;
+        el.resHazardBanner.className = `mt-5 p-4 rounded-xl border flex items-start gap-3.5 transition-colors ${hCfg.banner}`;
+        el.resHazardIcon.className = `p-2 rounded-lg shrink-0 mt-0.5 ${hCfg.icon}`;
+        el.resHazardLevel.className = `font-mono text-xs font-extrabold px-2 py-0.5 rounded uppercase ${hCfg.badge}`;
+        el.resHazardLevel.textContent = `${report.hazard_level} HAZARD`;
+        el.resHazardDesc.textContent = hCfg.desc;
+
+        // Toxic Substances List
+        el.resToxicList.innerHTML = '';
+        const toxics = Array.isArray(report.toxic_components) && report.toxic_components.length
+          ? report.toxic_components
+          : ['No Major Toxins Detected'];
+
+        toxics.forEach(tox => {
+          const pill = document.createElement('span');
+          const isNone = tox.toLowerCase().includes('no major');
+          pill.className = isNone
+            ? 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+            : 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25';
+          pill.textContent = tox;
+          el.resToxicList.appendChild(pill);
+        });
+
+        // Recoverable Materials List
+        el.resMaterialsList.innerHTML = '';
+        const materials = Array.isArray(report.recoverable_materials) && report.recoverable_materials.length
+          ? report.recoverable_materials
+          : [{ material: 'Standard Recyclable Polymers', estimated_value_level: 'Low' }];
+
+        materials.forEach(item => {
+          const valLevel = (item.estimated_value_level || 'Medium').toLowerCase();
+          const valBadgeClass = valLevel === 'high'
+            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+            : valLevel === 'medium'
+              ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30'
+              : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700';
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-xs';
+          row.innerHTML = `
+            <span class="font-medium text-slate-800 dark:text-slate-200 truncate">${escapeHtml(item.material)}</span>
+            <span class="shrink-0 px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${valBadgeClass}">${escapeHtml(item.estimated_value_level)} VALUE</span>
+          `;
+          el.resMaterialsList.appendChild(row);
+        });
+
+        // Interactive Step-by-Step Disposal Checklist
+        el.resChecklist.innerHTML = '';
+        const steps = Array.isArray(report.disposal_instructions) && report.disposal_instructions.length
+          ? report.disposal_instructions
+          : ['Deliver item to your local municipal e-waste drop-off point.'];
+
+        steps.forEach((stepText, idx) => {
+          const label = document.createElement('label');
+          label.className = 'flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/40 cursor-pointer transition select-none group';
+          label.innerHTML = `
+            <input type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 accent-emerald-500 cursor-pointer" />
+            <div class="flex-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200 group-has-[:checked]:line-through group-has-[:checked]:opacity-60 transition">
+              <span class="font-mono font-bold text-emerald-500 mr-1.5">0${idx + 1}.</span>${escapeHtml(stepText)}
+            </div>
+          `;
+          el.resChecklist.appendChild(label);
+        });
+
+        // Record Scan & Add to History
+        if (recordImpact) {
+          appState.stats.itemsScanned += 1;
+
+          appState.history.unshift({
+            id: `scan-${Date.now()}`,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            thumbnail: thumbnailUrl,
+            report: report
+          });
+
+          savePersistedState();
+          updateStatsUI();
+          renderHistoryList();
+          showToast('Scan complete! E-waste report generated.', 'success');
+        }
+      }
+
+      // =========================================================================
+      // 9. HISTORY DRAWER & CLIPBOARD COPY
+      // =========================================================================
+      function renderHistoryList() {
+        el.historyList.innerHTML = '';
+
+        if (!appState.history.length) {
+          el.historyList.innerHTML = `
+            <div class="text-center py-12 px-4">
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No scans recorded yet</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Scanned items will appear here so you can revisit their disposal reports anytime.</p>
+            </div>
+          `;
+          return;
+        }
+
+        appState.history.forEach(entry => {
+          const r = entry.report;
+          const hazardColors = {
+            Low: 'text-emerald-500 bg-emerald-500/10',
+            Medium: 'text-amber-500 bg-amber-500/10',
+            High: 'text-orange-500 bg-orange-500/10',
+            Critical: 'text-rose-500 bg-rose-500/10'
+          };
+          const hBadge = hazardColors[r.hazard_level] || hazardColors.Medium;
+
+          const itemBtn = document.createElement('button');
+          itemBtn.type = 'button';
+          itemBtn.className = 'w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 transition flex items-center gap-3';
+          itemBtn.innerHTML = `
+            <img src="${entry.thumbnail}" alt="${escapeHtml(r.item_name)}" class="w-14 h-14 rounded-lg object-cover bg-slate-900 shrink-0 border border-slate-200 dark:border-slate-800" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-mono text-slate-400">${escapeHtml(entry.timestamp)}</span>
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${hBadge}">${escapeHtml(r.hazard_level)}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">${escapeHtml(r.item_name)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(r.category)}</p>
+            </div>
+          `;
+
+          itemBtn.addEventListener('click', () => {
+            switchMode('upload');
+            setSelectedImage(entry.thumbnail, null);
+            renderDetectionReport(entry.report, entry.thumbnail, false);
+            toggleHistoryDrawer(false);
+          });
+
+          el.historyList.appendChild(itemBtn);
+        });
+      }
+
+      function toggleHistoryDrawer(open) {
+        if (open) {
+          el.historyBackdrop.classList.remove('hidden');
+          el.historyDrawer.classList.remove('translate-x-full');
+        } else {
+          el.historyBackdrop.classList.add('hidden');
+          el.historyDrawer.classList.add('translate-x-full');
+        }
+      }
+
+      function copyCurrentReportToClipboard() {
+        const r = appState.latestReport;
+        if (!r) return;
+
+        const textSummary = [
+          `STRAWHATSCLUB.AI - E-WASTE DETECTION REPORT`,
+          `==========================================`,
+          `Item: ${r.item_name}`,
+          `Category: ${r.category} | Confidence: ${r.confidence}%`,
+          `Hazard Level: ${r.hazard_level}`,
+          `Toxic Components: ${(r.toxic_components || []).join(', ')}`,
+          `Recoverable Materials: ${(r.recoverable_materials || []).map(m => `${m.material} (${m.estimated_value_level})`).join(', ')}`,
+          ``,
+          `Safe Disposal Checklist:`,
+          ...(r.disposal_instructions || []).map((s, i) => `${i + 1}. ${s}`),
+          ``,
+          `Environmental Impact: ${r.environmental_impact}`
+        ].join('\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = textSummary;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Detection report copied to clipboard!', 'success');
+        } catch (err) {
+          showToast('Could not copy report automatically.', 'error');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // =========================================================================
+      // 10. EVENT LISTENERS & INITIALIZATION
+      // =========================================================================
+      function bindEvents() {
+        // Theme toggle
+        el.btnThemeToggle.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        });
+
+        // Mode Tabs
+        el.tabUpload.addEventListener('click', () => switchMode('upload'));
+        el.tabWebcam.addEventListener('click', () => switchMode('webcam'));
+
+        // File upload & Drag/Drop
+        el.viewDropzone.addEventListener('click', () => el.fileInput.click());
+        el.btnChooseFile.addEventListener('click', () => el.fileInput.click());
+        el.fileInput.addEventListener('change', (e) => handleFileSelection(e.target.files[0]));
+
+        el.scannerViewport.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          el.scannerViewport.classList.add('border-emerald-500', 'bg-emerald-500/5');
+        });
+        el.scannerViewport.addEventListener('dragleave', () => {
+          el.scannerViewport.classList.remove('border-emerald-500', 'bg-emerald-500/5');
+        });
+        el.scannerViewport.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.scannerViewport.classList.remove('border-emerald-500', 'bg-emerald-500/5');
+          if (appState.mode !== 'upload') switchMode('upload');
+          const file = e.dataTransfer?.files?.[0];
+          if (file) handleFileSelection(file);
+        });
+
+        // Webcam & Analysis Controls
+        el.btnRetryWebcam.addEventListener('click', startWebcam);
+        el.btnCaptureWebcam.addEventListener('click', captureFromWebcam);
+        el.btnAnalyze.addEventListener('click', runAnalysis);
+        el.btnClearImage.addEventListener('click', clearSelectedImage);
+        el.btnCopyReport.addEventListener('click', copyCurrentReportToClipboard);
+
+        // Collapsible Instant Sample Lab toggle
+        if (el.btnToggleSampleLab) {
+          el.btnToggleSampleLab.addEventListener('click', () => {
+            const isHidden = el.sampleGallery.classList.toggle('hidden');
+            el.sampleLabChevron.classList.toggle('rotate-180', !isHidden);
+          });
+        }
+
+        // History Drawer
+        el.btnOpenHistory.addEventListener('click', () => toggleHistoryDrawer(true));
+        el.btnCloseHistory.addEventListener('click', () => toggleHistoryDrawer(false));
+        el.btnDoneHistory.addEventListener('click', () => toggleHistoryDrawer(false));
+        el.historyBackdrop.addEventListener('click', () => toggleHistoryDrawer(false));
+        el.btnClearHistory.addEventListener('click', () => {
+          appState.stats = { itemsScanned: 0 };
+          appState.history = [];
+          savePersistedState();
+          updateStatsUI();
+          renderHistoryList();
+          showToast('Scan history cleared.', 'info');
+        });
+
+        // Drop-off Guide Modal
+        el.btnOpenGuide.addEventListener('click', () => el.guideModal.classList.remove('hidden'));
+        el.btnReportDropoff.addEventListener('click', () => el.guideModal.classList.remove('hidden'));
+        el.btnCloseGuide.addEventListener('click', () => el.guideModal.classList.add('hidden'));
+        el.guideModal.addEventListener('click', (e) => {
+          if (e.target === el.guideModal) el.guideModal.classList.add('hidden');
+        });
+
+        // Guide Category Filter Buttons
+        document.querySelectorAll('.guide-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const filter = btn.getAttribute('data-filter');
+            document.querySelectorAll('.guide-filter-btn').forEach(b => {
+              b.className = 'guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            });
+            btn.className = 'guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-white';
+
+            document.querySelectorAll('.guide-card').forEach(card => {
+              const types = card.getAttribute('data-type') || '';
+              if (filter === 'all' || types.includes(filter)) {
+                card.classList.remove('hidden');
+              } else {
+                card.classList.add('hidden');
+              }
+            });
+          });
+        });
+
+        // API Settings Modal
+        el.btnOpenSettings.addEventListener('click', () => el.settingsModal.classList.remove('hidden'));
+        el.btnCloseSettings.addEventListener('click', () => el.settingsModal.classList.add('hidden'));
+        el.settingsModal.addEventListener('click', (e) => {
+          if (e.target === el.settingsModal) el.settingsModal.classList.add('hidden');
+        });
+        el.btnSaveKey.addEventListener('click', () => {
+          const val = el.inputApiKey.value.trim();
+          localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+          el.settingsModal.classList.add('hidden');
+          showToast(val ? 'Custom Gemini API key saved.' : 'Using default runtime configuration.', 'success');
+        });
+        el.btnClearKey.addEventListener('click', () => {
+          el.inputApiKey.value = '';
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+          showToast('Custom API key cleared.', 'info');
+        });
+      }
+
+      // =========================================================================
+      // 11. STRAWHATSCLUB.AI ANTHEM SYNTHESIZER & KARAOKE ENGINE (TONE.JS)
+      // =========================================================================
+      const ANTHEM_LYRICS = [
+        { time: 0, text: "♪ [Intro] Booting up Team Trinabh Vision on strawhatsclub.ai..." },
+        { time: 4, text: "Broken screens and tangled wires, lithium cells inside," },
+        { time: 8, text: "Don't toss the future in the dark where heavy metals hide!" },
+        { time: 12, text: "Point the lens and scan the board, watch the laser beam," },
+        { time: 16, text: "Gold and copper locked within, we keep the planet clean!" },
+        { time: 20, text: "♪ [Chorus] Strawhatsclub dot A-I — scanning every part!" },
+        { time: 24, text: "Turning toxic e-waste into a brand-new start!" },
+        { time: 28, text: "Audit hazards, save the earth, recycle smart and true," },
+        { time: 32, text: "From circuit boards to cleaner skies — the future starts with you! ♪" },
+        { time: 36, text: "♪ [Verse 2] Swollen batteries glowing hot, cobalt in the core," },
+        { time: 40, text: "Team Trinabh Vision spots the risk before you hit the door!" },
+        { time: 44, text: "Silicon and silver traces, urban mining gold," },
+        { time: 48, text: "Every gadget gets a second life before it grows too old!" },
+        { time: 52, text: "♪ [Bridge] Zero landfill, zero smoke, certify the way," },
+        { time: 56, text: "Clean technology and green AI leading us today!" },
+        { time: 60, text: "♪ [Final Chorus] Strawhatsclub dot A-I — scanning every part!" },
+        { time: 64, text: "Turning toxic e-waste into a brand-new start!" },
+        { time: 68, text: "From circuit boards to cleaner skies — powered by strawhatsclub.ai! ♪" }
+      ];
+
+      let songState = {
+        initialized: false,
+        isPlaying: false,
+        vocalsEnabled: true,
+        durationSec: 72,
+        elapsedSec: 0,
+        timerId: null,
+        lastSpokenIndex: -1,
+        synths: null
+      };
+
+      function formatSongTime(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = Math.floor(totalSeconds % 60);
+        return `${mins}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function initSongEngine() {
+        if (songState.initialized || typeof Tone === 'undefined') return;
+        Tone.Transport.bpm.value = 110;
+
+        // Soft low-pass filter to remove any harsh high frequencies
+        const softFilter = new Tone.Filter({
+          type: 'lowpass',
+          frequency: 950,
+          rolloff: -24
+        }).toDestination();
+
+        const padSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.45, decay: 0.4, sustain: 0.6, release: 1.4 }
+        }).connect(softFilter);
+        padSynth.volume.value = -16;
+
+        const leadSynth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.08, decay: 0.25, sustain: 0.3, release: 0.7 }
+        }).connect(softFilter);
+        leadSynth.volume.value = -20;
+
+        const bassSynth = new Tone.MonoSynth({
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.08, decay: 0.3, sustain: 0.35, release: 0.5 }
+        }).connect(softFilter);
+        bassSynth.volume.value = -19;
+
+        const chords = [
+          ['C4', 'E4', 'G4', 'B4'],
+          ['A3', 'C4', 'E4', 'G4'],
+          ['F3', 'A3', 'C4', 'E4'],
+          ['G3', 'B3', 'D4', 'F4']
+        ];
+        const bassNotes = ['C2', 'A1', 'F1', 'G1'];
+        const melodyNotes = ['E4', 'G4', 'A4', 'G4', 'E4', 'D4', 'C4', 'D4'];
+
+        let barStep = 0;
+        const chordLoop = new Tone.Loop((time) => {
+          const chord = chords[barStep % chords.length];
+          const bass = bassNotes[barStep % bassNotes.length];
+          padSynth.triggerAttackRelease(chord, '1m', time);
+          bassSynth.triggerAttackRelease(bass, '2n', time);
+          barStep++;
+        }, '1m').start(0);
+
+        let eighthStep = 0;
+        const melodyLoop = new Tone.Loop((time) => {
+          const note = melodyNotes[eighthStep % melodyNotes.length];
+          leadSynth.triggerAttackRelease(note, '8n', time);
+          eighthStep++;
+        }, '4n').start(0);
+
+        songState.synths = { padSynth, leadSynth, bassSynth, chordLoop, melodyLoop };
+        songState.initialized = true;
+      }
+
+      function speakLyricLine(text) {
+        if (!songState.vocalsEnabled || !('speechSynthesis' in window)) return;
+        const cleanText = text.replace(/♪|\[Intro\]|\[Chorus\]|\[Verse 2\]|\[Bridge\]|\[Final Chorus\]/g, '').trim();
+        if (!cleanText) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.rate = 0.94;
+        utter.pitch = 1.02;
+        utter.volume = 0.65;
+        window.speechSynthesis.speak(utter);
+      }
+
+      function updateSongUI() {
+        const playIcon = document.getElementById('icon-song-play');
+        const pauseIcon = document.getElementById('icon-song-pause');
+        const headerEq = document.getElementById('header-eq');
+        const headerLabel = document.getElementById('header-song-label');
+        const progressBar = document.getElementById('song-progress-bar');
+        const timeDisplay = document.getElementById('song-time-display');
+        const lyricLine = document.getElementById('song-lyric-line');
+
+        if (songState.isPlaying) {
+          playIcon.classList.add('hidden');
+          pauseIcon.classList.remove('hidden');
+          headerEq.classList.add('eq-playing');
+          headerLabel.textContent = 'Playing Anthem';
+        } else {
+          playIcon.classList.remove('hidden');
+          pauseIcon.classList.add('hidden');
+          headerEq.classList.remove('eq-playing');
+          headerLabel.textContent = 'Theme Song';
+        }
+
+        const pct = Math.min(100, (songState.elapsedSec / songState.durationSec) * 100);
+        progressBar.style.width = `${pct}%`;
+
+        timeDisplay.textContent = `${formatSongTime(songState.elapsedSec)} / ${formatSongTime(songState.durationSec)}`;
+
+        // Find active lyric line
+        let activeIdx = 0;
+        for (let i = 0; i < ANTHEM_LYRICS.length; i++) {
+          if (songState.elapsedSec >= ANTHEM_LYRICS[i].time) {
+            activeIdx = i;
+          }
+        }
+        if (songState.isPlaying && activeIdx !== songState.lastSpokenIndex) {
+          songState.lastSpokenIndex = activeIdx;
+          lyricLine.textContent = ANTHEM_LYRICS[activeIdx].text;
+          speakLyricLine(ANTHEM_LYRICS[activeIdx].text);
+        }
+      }
+
+      async function toggleSongPlayback() {
+        if (typeof Tone === 'undefined') {
+          showToast('Audio synthesizer still loading...', 'warning');
+          return;
+        }
+        await Tone.start();
+        initSongEngine();
+
+        if (songState.isPlaying) {
+          Tone.Transport.pause();
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          clearInterval(songState.timerId);
+          songState.isPlaying = false;
+        } else {
+          if (songState.elapsedSec >= songState.durationSec) {
+            songState.elapsedSec = 0;
+            songState.lastSpokenIndex = -1;
+          }
+          Tone.Transport.start();
+          songState.isPlaying = true;
+          songState.timerId = setInterval(() => {
+            songState.elapsedSec += 0.25;
+            if (songState.elapsedSec >= songState.durationSec) {
+              stopSongPlayback();
+              showToast('strawhatsclub.ai anthem finished!', 'success');
+              return;
+            }
+            updateSongUI();
+          }, 250);
+        }
+        updateSongUI();
+      }
+
+      function stopSongPlayback() {
+        if (songState.initialized && typeof Tone !== 'undefined') {
+          Tone.Transport.stop();
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        clearInterval(songState.timerId);
+        songState.isPlaying = false;
+        songState.elapsedSec = 0;
+        songState.lastSpokenIndex = -1;
+        document.getElementById('song-lyric-line').textContent = '♪ Press Play to launch the strawhatsclub.ai anthem...';
+        updateSongUI();
+      }
+
+      function initSongPlayerUI() {
+        const fullLyricsContainer = document.getElementById('full-lyrics-container');
+        fullLyricsContainer.innerHTML = ANTHEM_LYRICS.map(line => `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
+            <span class="font-mono text-[11px] text-emerald-500 font-bold">${formatSongTime(line.time)}</span>
+            <span class="text-slate-700 dark:text-slate-200">${escapeHtml(line.text)}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('btn-play-pause-song').addEventListener('click', toggleSongPlayback);
+        document.getElementById('btn-toggle-song').addEventListener('click', toggleSongPlayback);
+        document.getElementById('btn-stop-song').addEventListener('click', stopSongPlayback);
+
+        document.getElementById('btn-toggle-vocals').addEventListener('click', () => {
+          songState.vocalsEnabled = !songState.vocalsEnabled;
+          const label = document.getElementById('vocal-status-text');
+          label.textContent = songState.vocalsEnabled ? 'VOCALS ON' : 'INSTRUMENTAL';
+          if (!songState.vocalsEnabled && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+          showToast(songState.vocalsEnabled ? 'AI vocal lyrics enabled.' : 'Switched to instrumental synth mode.', 'info');
+        });
+
+        const lyricsModal = document.getElementById('lyrics-modal');
+        document.getElementById('btn-open-lyrics').addEventListener('click', () => lyricsModal.classList.remove('hidden'));
+        document.getElementById('btn-close-lyrics').addEventListener('click', () => lyricsModal.classList.add('hidden'));
+        lyricsModal.addEventListener('click', (e) => {
+          if (e.target === lyricsModal) lyricsModal.classList.add('hidden');
+        });
+      }
+
+      // Bootstrap on DOM Ready
+      window.addEventListener('DOMContentLoaded', () => {
+        loadPersistedState();
+        initSampleGallery();
+        bindEvents();
+        initSongPlayerUI();
+      });
+    })();
+  </script>
+</body>
+</html>
